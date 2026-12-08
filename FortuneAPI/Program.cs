@@ -10,7 +10,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<OperationContext>( dbContextOptions 
-    => dbContextOptions.UseSqlite("Data Source=Operations.db"));
+    => dbContextOptions.UseSqlite(
+        builder.Configuration["ConnectionStrings:OperationsDb"]));
 
 var app = builder.Build();
 
