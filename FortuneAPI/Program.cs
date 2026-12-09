@@ -1,4 +1,6 @@
 using FortuneAPI.DbContexts;
+using FortuneAPI.Services.Earnings;
+using FortuneAPI.Services.Expenses;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +14,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<OperationContext>( dbContextOptions 
     => dbContextOptions.UseSqlite(
         builder.Configuration["ConnectionStrings:OperationsDb"]));
+
+builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
+builder.Services.AddScoped<IEarningRepository, EarningRepository>();
 
 var app = builder.Build();
 
