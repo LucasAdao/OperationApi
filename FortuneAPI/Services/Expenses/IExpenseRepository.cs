@@ -11,6 +11,7 @@ namespace FortuneAPI.Services.Expenses
         Task<decimal> GetExpensesValueByYearAsync(string year);
         Task<IEnumerable<Expense>> GetTopValueExpensesAsync();
         Task<(IEnumerable<Expense>,decimal totalValue)> GetExpensesAsync(ExpenseType? type, DateTime startDate, DateTime endDate);
+        Task<Expense?> GetExpenseByIdAsync(long id);
         #endregion
 
         #region POST

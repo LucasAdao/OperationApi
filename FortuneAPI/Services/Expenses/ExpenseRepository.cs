@@ -63,6 +63,11 @@ namespace FortuneAPI.Services.Expenses
                 .SumAsync(e => e.Value);
         }
 
+        public async Task<Expense?> GetExpenseByIdAsync(long id)
+        {
+            return await _context.Expenses.FindAsync(id);
+        }
+
         public async Task<IEnumerable<Expense>> GetTopValueExpensesAsync()
         {
             return await _context.Expenses
