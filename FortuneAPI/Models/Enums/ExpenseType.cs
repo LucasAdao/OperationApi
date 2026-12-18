@@ -2,12 +2,13 @@
 {
     public enum ExpenseType
     {
-        Gym,
+        Gym = 1,
         Learning,
         HomeQuality,
         Enjoyment,
         Emergency,
         Health,
-        Fixed
+        Fixed,
+        Personal
     }
 }
