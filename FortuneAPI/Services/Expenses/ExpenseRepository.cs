@@ -1,6 +1,7 @@
 ﻿using FortuneAPI.DbContexts;
 using FortuneAPI.Models.Entities;
 using FortuneAPI.Models.Enums;
+using FortuneAPI.Models.Pagination;
 using Microsoft.EntityFrameworkCore;
 
 namespace FortuneAPI.Services.Expenses
@@ -25,15 +26,16 @@ namespace FortuneAPI.Services.Expenses
             return await _context.Expenses.SumAsync(e => e.Value);
         }
 
-        public async Task<(IEnumerable<Expense>, decimal totalValue)> GetExpensesAsync(ExpenseType? type, DateTime startDate, DateTime endDate)
+        public async Task<PagedList<Expense>> GetExpensesAsync(ExpenseType? type, DateTime startDate, DateTime endDate, int pageNumber, int pageSize)
         {
-            var expenses = await _context.Expenses
-                .Where(e => e.Type == type && e.InclusionDate >= startDate && e.InclusionDate <= endDate)
-                .ToListAsync();
+            var query = _context.Expenses
+                .Where(e => (type == null || e.Type == type.Value)
+                    && e.InclusionDate >= startDate
+                    && e.InclusionDate <= endDate)
+                .OrderByDescending(e => e.InclusionDate)
+                .ThenByDescending(e => e.Id);
 
-            var totalValue = expenses.Sum(e => e.Value);
-
-            return (expenses, totalValue);
+            return await PagedList<Expense>.CreateAsync(query, pageNumber, pageSize);
         }
 
         public async Task<decimal> GetExpensesValueAsync(ExpenseType? type, DateTime startDate, DateTime endDate)

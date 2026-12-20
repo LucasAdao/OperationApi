@@ -3,8 +3,10 @@ using FortuneAPI.Models.Dtos.Get;
 using FortuneAPI.Models.Dtos.Post;
 using FortuneAPI.Models.Entities;
 using FortuneAPI.Models.Enums;
+using FortuneAPI.Models.Pagination;
 using FortuneAPI.Services.Expenses;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace FortuneAPI.Controllers
 {
@@ -57,22 +59,32 @@ namespace FortuneAPI.Controllers
         }
 
         [HttpGet("expensesbyperiod")]
-        public async Task<ActionResult<IEnumerable<ExpenseDto>>> GetExpenses([FromQuery] ExpenseType? type, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+        public async Task<ActionResult<IEnumerable<ExpenseDto>>> GetExpenses(
+            [FromQuery] ExpenseType? type,
+            [FromQuery] DateTime startDate,
+            [FromQuery] DateTime endDate,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10)
         {
-            try
+            if (startDate > endDate)
             {
-                if (startDate > endDate)
-                {
-                    return BadRequest("A data de início não pode ser maior que a data de fim.");
-                }
+                return BadRequest("A data de início não pode ser maior que a data de fim.");
+            }
 
-                var (expenses, totalValue) = await _expenseRepository.GetExpensesAsync(type, startDate, endDate);
-                return Ok(_mapper.Map<IEnumerable<ExpenseDto>>(expenses));
-            }
-            catch (NullReferenceException ex)
+            if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
             {
-                return NotFound("Não existem despesas cadastradas nesse período");
+                return BadRequest("A página deve ser maior que zero e o tamanho deve estar entre 1 e 100.");
             }
+
+            if ((long)(pageNumber - 1) * pageSize > int.MaxValue)
+            {
+                return BadRequest("O número da página é muito alto.");
+            }
+
+            var expenses = await _expenseRepository.GetExpensesAsync(type, startDate, endDate, pageNumber, pageSize);
+            Response.Headers["X-Pagination"] = JsonSerializer.Serialize(expenses.Metadata);
+
+            return Ok(_mapper.Map<IEnumerable<ExpenseDto>>(expenses.Items));
         }
         [HttpGet("{id}")]
         public async Task<ActionResult<ExpenseDto>> GetExpenseById(long id)
